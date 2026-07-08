@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>What Sets Septal Astrocyte Identity — Shh, FGF, and the Missing Piece — Cathy Liu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: Georgia, serif; max-width: 720px; margin: 0 auto;
+         padding: 2.5rem 1.5rem 4rem; line-height: 1.65; color: #222; background: #fff; }
+  h1, h2, h3 { font-family: -apple-system, system-ui, sans-serif; }
+  h1 { font-size: 1.4rem; margin-bottom: .2rem; }
+  .byline { font-family: system-ui, sans-serif; font-size: .85rem; color: #777; margin-bottom: 2rem; }
+  h2 { font-size: 1.1rem; margin-top: 2.5rem; border-bottom: 1px solid #eee; padding-bottom: .3rem; }
+  .note { background: #f6f6f4; border-left: 3px solid #999; padding: .8rem 1rem;
+          font-family: system-ui, sans-serif; font-size: .85rem; color: #444; margin: 1.2rem 0; }
+  figure { margin: 1.4rem 0; }
+  figure img { max-width: 100%; display: block; }
+  figcaption { font-family: system-ui, sans-serif; font-size: .78rem; color: #777; margin-top: .4rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; margin: 1rem 0;
+          font-family: system-ui, sans-serif; }
+  td, th { padding: .4rem .7rem; border-bottom: 1px solid #eee; text-align: left; }
+  th { font-weight: 600; color: #555; }
+  a { color: #2255aa; }
+  .meta { font-family: system-ui, sans-serif; font-size: .8rem; color: #888;
+          margin-top: 3rem; border-top: 1px solid #eee; padding-top: 1rem; }
+  .tag { display: inline-block; font-family: system-ui, sans-serif; font-size: .75rem;
+         background: #eef2f8; color: #2255aa; padding: .15rem .5rem;
+         border-radius: 3px; margin-right: .3rem; }
+  .highlight { background: #fff8e1; border-left: 3px solid #f0b429; padding: .6rem 1rem;
+               font-family: system-ui, sans-serif; font-size: .88rem; margin: 1rem 0; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .85em; background: #f4f4f4; padding: .1em .3em; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<h1>What Sets Septal Astrocyte Identity? Re-analyzing the Harwell Lab's Shh/FGF Perturbation Data</h1>
+<div class="byline">Cathy Liu · liuzhitong330@gmail.com · personal exploratory project, July 2026</div>
+
+<span class="tag">astrocyte identity</span>
+<span class="tag">septum</span>
+<span class="tag">Shh signaling</span>
+<span class="tag">FGF signaling</span>
+<span class="tag">bulk RNA-seq</span>
+<span class="tag">Python</span>
+
+<p style="margin-top:1.2rem">
+The <a href="https://harwelllab.ucsf.edu/" target="_blank">Harwell lab</a> recently showed
+(<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12321577/" target="_blank">Xie, Reid, Turrero Garcia
+et al., <em>Nat Neurosci</em> 2025</a>) that septal astrocytes split into two identities — medial septal
+astrocytes (MSA) and lateral septal astrocytes (LSA) — and that this split is set not just by
+developmental lineage (Nkx2.1+ vs Zic4+ progenitors) but by local signals: Shh from medial septal
+neurons, FGF from lateral septal neurons. To test this causally, they treated immunopanned cortical
+astrocytes with a Shh agonist (SAG) or with FGF2/FGF10 and asked whether MSA or LSA marker genes moved.
+</p>
+
+<p>
+I pulled that perturbation dataset directly from GEO and re-ran the marker-gene comparison myself,
+to see the effect sizes firsthand and check whether the two signaling axes are as symmetric as the
+lineage-origin story might suggest.
+</p>
+
+<div class="note">
+<strong>What this is.</strong> A personal exploratory re-analysis, not novel research. All counts
+from GEO accession <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE281480" target="_blank">GSE281480</a>
+("Bulk RNA-seq of immunopanned astrocytes with the treatment of Shh and Fgf", Xie/Lu/Li, Harwell lab,
+UCSF), verified live on NCBI GEO before use. Raw counts were library-size normalized to CPM by me;
+grouping, markers, and interpretation below are mine.
+</div>
+
+<h2>Part 1 — Shh agonist treatment moves astrocytes toward MSA identity</h2>
+
+<figure>
+  <img src="shh_axis.svg?v=1" alt="Bar chart of MSA marker gene CPM, DMSO vs Shh agonist treated astrocytes">
+  <figcaption>MSA marker gene expression (CPM, mean of n=3 replicates), DMSO vehicle vs SAG (Shh agonist)
+  treated immunopanned astrocytes. Real counts from GSE281480, re-normalized and re-plotted by me.</figcaption>
+</figure>
+
+<p>
+<em>Ptch1</em> — a direct transcriptional readout of active Shh signaling, not itself an MSA identity
+gene — rises 5.6× with SAG, confirming the perturbation worked as intended. Two of the four MSA
+identity markers move with it: <em>Slc6a11</em> (the GABA transporter enriched in medial septal
+astrocytes) roughly doubles, and <em>Lrig1</em> rises ~1.7×. But <em>Agt</em> and <em>Igsf1</em> —
+also reported as MSA markers — don't move, or move slightly down. Shh signaling is necessary for part
+of the MSA program in this reduced system, but not sufficient to reproduce the whole thing.
+</p>
+
+<h2>Part 2 — FGF2/FGF10 alone barely move LSA markers at all</h2>
+
+<figure>
+  <img src="fgf_axis.svg?v=1" alt="Bar chart of LSA marker gene CPM, PBS vs FGF2 vs FGF10 treated astrocytes">
+  <figcaption>LSA marker gene expression (CPM, mean of n=3-4 replicates), PBS vehicle vs FGF2 vs FGF10
+  treated immunopanned astrocytes. Real counts from GSE281480, re-normalized and re-plotted by me.</figcaption>
+</figure>
+
+<div class="highlight">
+<strong>The Shh and FGF arms of this experiment are not symmetric.</strong> Shh agonist produces a clean,
+large effect on at least two MSA markers. FGF2 and FGF10 produce essentially no rise in any of the five
+LSA markers I checked (<em>Slc1a2, Lhx2, Mfge8, Gnao1, Zic4</em>) — several even trend slightly down
+relative to PBS. This matches the paper's own description of "minimal changes" in the FGF-treated
+group, but re-plotting it gene-by-gene makes how flat it really is more visible than a summary sentence
+does.
+</div>
+
+<p>
+That asymmetry is itself the interesting result. If FGF from lateral septal neurons is the local signal
+that specifies LSA identity in vivo, but exogenous FGF2/FGF10 alone can't reproduce that identity in an
+immunopanned astrocyte culture, the simplest explanations are: (1) the culture is missing a permissive
+co-factor or extracellular matrix cue that's present in situ, (2) LSA specification needs direct cell
+contact with lateral septal neurons rather than a diffusible ligand alone, or (3) the relevant FGF
+receptor/downstream machinery is not fully active in this immunopanning protocol. All three are
+testable with the same kind of perturbation-plus-RNA-seq design already in hand.
+</p>
+
+<h2>Why this connects to the lab's current work</h2>
+<ul>
+<li>
+<strong>Astrocyte-neuron crosstalk</strong> — one of the lab's two listed research threads — is exactly
+what this asymmetry probes: which septal signals act cell-autonomously on isolated astrocytes vs. which
+require the intact local circuit. A co-culture or conditioned-media follow-up (astrocytes + lateral
+septal neurons, vs. FGF2/FGF10 alone) would directly test explanation (2) above.
+</li>
+<li>
+<strong>Septal neuron/glial diversity</strong> — the lab's other main thread — this reanalysis only
+used 5 of the markers reported in the paper; extending it to the full marker set (or to the snRNA-seq
+data in <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE281738" target="_blank">GSE281738</a>)
+would clarify whether the same MSA markers that failed to respond to Shh (<em>Agt, Igsf1</em>) are ones
+that depend on a different local signal entirely, or on developmental timing rather than adult signaling.
+</li>
+</ul>
+
+<p>
+My background spans wet lab biology and computational analysis — I'm comfortable pulling and
+re-analyzing public sequencing data like this, and equally comfortable at the bench running the kind
+of perturbation experiment that would follow up on it.
+</p>
+
+<h2>Methods</h2>
+<p>
+Data retrieved July 2026. GEO series <code>GSE281480</code>, supplementary file
+<code>GSE281480_matrix_shh_fgf.tsv.gz</code> (raw gene × sample counts, 17 samples: DMSO n=3, Shh n=3,
+PBS n=4, FGF2 n=4, FGF10 n=3). Normalized to counts-per-million per sample, then averaged within each
+condition. Marker genes taken from the reported MSA/LSA gene lists in Xie et al. 2025. Figures
+generated with pure Python (SVG). Code:
+<a href="fetch_data.py">fetch_data.py</a>,
+<a href="make_figures.py">make_figures.py</a>.
+Processed data: <a href="marker_expression.tsv">marker_expression.tsv</a>.
+</p>
+
+<div class="meta">
+Cathy Liu — cathyliu014@gmail.com | 415-216-3799<br>
+<a href="https://liuzhitong330.github.io/tvb-llm-robust-neurostim/" target="_blank">Epilepsy neurostimulation project</a> ·
+<a href="https://arxiv.org/abs/2606.04339" target="_blank">arXiv:2606.04339</a>
+</div>
+
+</body>
+</html>
